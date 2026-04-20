@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inam's Live TV • FIFA World Cup 2026™ Live</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Roboto+Mono:wght@400;500&amp;display=swap');
+        
+        :root {
+            --live-pulse: #ff0000;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        .tv-frame {
+            background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
+            border: 12px solid #0f172a;
+            border-radius: 20px;
+            box-shadow: 
+                0 0 0 8px #1e2937,
+                0 25px 50px -12px rgb(0 0 0 / 0.4),
+                inset 0 0 80px rgba(0, 0, 0, 0.6);
+        }
+        
+        .live-badge {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .scoreboard {
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .commentary-line {
+            animation: slideIn 0.3s ease forwards;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stream-screen {
+            background: radial-gradient(circle at center, #052e16 0%, #020617 70%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stream-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                rgba(255,255,255,0.05) 0%,
+                rgba(255,255,255,0.15) 50%,
+                rgba(255,255,255,0.05) 100%
+            );
+            animation: scanline 4s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes scanline {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+        
+        .wc-field {
+            background: linear-gradient(#0a3d0a, #1a5f1a);
+            border: 4px solid #fff;
+            position: relative;
+        }
+        
+        .player-dot {
+            animation: playerMove 8s linear infinite;
+        }
+        
+        .wc-banner {
+            background: linear-gradient(90deg, #00a651, #003087);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white font-sans">
+    <!-- NAVBAR -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto">
+            <div class="px-8 py-4 flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-x-3">
+                    <div class="w-10 h-10 bg-emerald-500 rounded-2xl flex items-center justify-center text-3xl shadow-inner">⚽</div>
+                    <div>
+                        <h1 class="text-3xl font-bold tracking-[-2px]">GrokLive</h1>
+                        <p class="text-emerald-400 text-sm -mt-1 font-medium">FIFA WORLD CUP 2026™ TV</p>
+                    </div>
+                    <div class="ml-3 px-3 py-1 bg-red-600 text-white text-xs font-bold rounded-full flex items-center gap-x-1 live-badge">
+                        <i class="fa-solid fa-circle"></i>
+                        LIVE • 48 TEAMS • 104 MATCHES
+                    </div>
+                    <div class="ml-2 text-xs bg-amber-400 text-black font-bold px-3 py-1 rounded-full flex items-center">
+                        <span id="wc-countdown" class="font-mono"></span>
+                    </div>
+                </div>
+
+                <!-- Menu -->
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a onclick="switchTab(0)" class="flex items-center gap-x-2 hover:text-emerald-400 active-tab" id="tab-0">
+                        <i class="fa-solid fa-tv"></i>
+                        <span>LIVE NOW</span>
+                    </a>
+                    <a onclick="switchTab(1)" class="flex items-center gap-x-2 hover:text-emerald-400" id="tab-1">
+                        <i class="fa-solid fa-calendar"></i>
+                        <span>Schedule</span>
+                    </a>
+                    <a onclick="switchTab(5)" class="flex items-center gap-x-2 hover:text-emerald-400 bg-emerald-500/10 px-4 py-1 rounded-3xl" id="tab-5">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>World Cup 2026™</span>
+                    </a>
+                    <a onclick="switchTab(2)" class="flex items-center gap-x-2 hover:text-emerald-400" id="tab-2">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Groups</span>
+                    </a>
+                    <a onclick="switchTab(3)" class="flex items-center gap-x-2 hover:text-emerald-400" id="tab-3">
+                        <i class="fa-solid fa-chart-bar"></i>
+                        <span>Stats</span>
+                    </a>
+                    <a onclick="switchTab(4)" class="flex items-center gap-x-2 hover:text-emerald-400" id="tab-4">
+                        <i class="fa-solid fa-video"></i>
+                        <span>Highlights</span>
+                    </a>
+                </div>
+
+                <!-- Right side -->
+                <div class="flex items-center gap-x-4">
+                    <div class="relative">
+                        <input 
+                            id="search-input"
+                            type="text" 
+                            placeholder="Search WC 2026 matches..." 
+                            class="bg-slate-800 text-sm border border-slate-700 focus:border-emerald-400 rounded-3xl px-5 py-2 pl-10 w-72 outline-none">
+                        <i onclick="fakeSearch()" class="fa-solid fa-magnifying-glass absolute left-4 top-3 text-slate-400"></i>
+                    </div>
+                    
+                    <div onclick="toggleNotifications()" class="relative flex items-center gap-x-2 bg-slate-800 rounded-3xl px-4 py-2 cursor-pointer">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="text-xs bg-red-500 text-white px-1.5 rounded-full absolute -top-1 -right-1">3</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-x-3 bg-slate-800 rounded-3xl px-2 py-2">
+                        <div class="text-right">
+                            <div class="text-sm font-medium">Inam</div>
+                            <div class="text-emerald-400 text-xs">Premium • Srinagar</div>
+                        </div>
+                        <div class="w-9 h-9 bg-gradient-to-br from-emerald-400 to-cyan-400 rounded-2xl flex items-center justify-center text-xl">🇮🇳</div>
+                    </div>
+                    
+                    <button onclick="toggleFullscreen()" 
+                            class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-3xl font-semibold flex items-center gap-x-2">
+                        <i class="fa-solid fa-maximize"></i>
+                        <span class="hidden md:inline">Full WC TV Mode</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Live bar with WC focus -->
+        <div class="bg-black py-3 px-8 text-xs flex items-center gap-x-8 overflow-x-auto scrollbar-hide">
+            <div class="flex items-center gap-x-2 whitespace-nowrap bg-emerald-600/20 px-3 py-1 rounded-3xl">
+                <span class="text-emerald-400 font-bold">● WC 2026</span>
+                <span class="font-medium">48 days to kick-off • June 11, 2026</span>
+            </div>
+            <div class="flex items-center gap-x-2 whitespace-nowrap">
+                <span class="text-red-500 font-bold">● LIVE</span>
+                <span class="font-medium">Premier League • Arsenal 2-1 Man City • 67'</span>
+            </div>
+            <div class="flex items-center gap-x-2 whitespace-nowrap">
+                <span class="text-red-500 font-bold">● LIVE</span>
+                <span class="font-medium">Bundesliga • Bayern 3-1 Dortmund • 45'</span>
+            </div>
+            <div onclick="loadWCPreview()" class="flex items-center gap-x-2 whitespace-nowrap cursor-pointer hover:text-emerald-400">
+                <span class="text-emerald-400 font-bold">● WC PREVIEW</span>
+                <span class="font-medium">Mexico vs USA • Friendly • 2-1</span>
+            </div>
+            <div class="ml-auto flex items-center gap-x-2 text-emerald-400 text-xs font-medium cursor-pointer" onclick="showWCStreamingInfo()">
+                <i class="fa-solid fa-satellite-dish"></i>
+                OFFICIAL WC STREAMING • FIFA+ • FOX ONE • GROK SIMULATED
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-screen-2xl mx-auto px-8 py-6 flex gap-6">
+        
+        <!-- SIDEBAR: Live + WC Hub -->
+        <div class="w-80 hidden xl:flex flex-col gap-6">
+            
+            <!-- Live Matches -->
+            <div class="bg-slate-900 rounded-3xl p-6">
+                <h2 class="font-semibold text-lg mb-4 flex items-center gap-x-2">
+                    <i class="fa-solid fa-fire text-orange-400"></i>
+                    LIVE MATCHES
+                </h2>
+                
+                <div onclick="loadMatch(0)" class="match-card bg-slate-800 hover:bg-slate-700 rounded-2xl p-4 mb-3 cursor-pointer flex justify-between items-center">
+                    <div class="flex items-center gap-x-3">
+                        <span class="text-xl">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+                        <div>
+                            <p class="font-medium">Arsenal</p>
+                            <p class="text-xs text-slate-400">Home</p>
+                        </div>
+                    </div>
+                    <div class="scoreboard text-center">
+                        <div class="text-3xl font-bold">2 - 1</div>
+                        <div class="text-emerald-400 text-xs">67'</div>
+                    </div>
+                    <div class="text-right flex items-center justify-end gap-x-3">
+                        <div>
+                            <p class="font-medium">Man City</p>
+                            <p class="text-xs text-slate-400">Away</p>
+                        </div>
+                        <span class="text-xl">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+                    </div>
+                </div>
+                
+                <div onclick="loadMatch(1)" class="match-card bg-slate-800 hover:bg-slate-700 rounded-2xl p-4 mb-3 cursor-pointer flex justify-between items-center">
+                    <div class="flex items-center gap-x-3">
+                        <span class="text-xl">🇩🇪</span>
+                        <div>
+                            <p class="font-medium">Bayern Munich</p>
+                            <p class="text-xs text-slate-400">Home</p>
+                        </div>
+                    </div>
+                    <div class="scoreboard text-center">
+                        <div class="text-3xl font-bold">3 - 1</div>
+                        <div class="text-emerald-400 text-xs">45'</div>
+                    </div>
+                    <div class="text-right flex items-center justify-end gap-x-3">
+                        <div>
+                            <p class="font-medium">Dortmund</p>
+                            <p class="text-xs text-slate-400">Away</p>
+                        </div>
+                        <span class="text-xl">🇩🇪</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- World Cup 2026 Hub -->
+            <div class="bg-slate-900 rounded-3xl p-6 flex-1">
+                <div class="wc-banner text-white text-center py-3 px-6 rounded-3xl mb-6 flex items-center justify-between">
+                    <div class="text-2xl">🏆</div>
+                    <div>
+                        <h3 class="font-bold text-lg">FIFA WORLD CUP 2026™</h3>
+                        <p class="text-sm opacity-90">Canada • Mexico • USA • 11 Jun – 19 Jul</p>
+                    </div>
+                    <div class="text-2xl">🇨🇦🇲🇽🇺🇸</div>
+                </div>
+                
+                <h4 class="text-emerald-400 text-xs mb-3 tracking-widest">48 TEAMS • 12 GROUPS • 104 MATCHES</h4>
+                
+                <div class="text-sm space-y-4">
+                    <div class="flex justify-between border-b border-slate-700 pb-3">
+                        <div><span class="font-medium">Opening Match</span><br>Mexico vs South Africa</div>
+                        <div class="text-right text-emerald-400">11 June 2026<br>Estadio Azteca</div>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-700 pb-3">
+                        <div><span class="font-medium">Final</span><br>New York / New Jersey</div>
+                        <div class="text-right text-emerald-400">19 July 2026<br>MetLife Stadium</div>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 mb-2">HOST CITIES (16)</p>
+                        <div class="flex flex-wrap gap-2 text-[10px]">
+                            <span class="bg-slate-800 px-3 py-1 rounded-3xl">Los Angeles</span>
+                            <span class="bg-slate-800 px-3 py-1 rounded-3xl">New York</span>
+                            <span class="bg-slate-800 px-3 py-1 rounded-3xl">Atlanta</span>
+                            <span class="bg-slate-800 px-3 py-1 rounded-3xl">Dallas</span>
+                            <span class="bg-slate-800 px-3 py-1 rounded-3xl">Mexico City</span>
+                            <span class="bg-slate-800 px-3 py-1 rounded-3xl">Toronto</span>
+                            <span class="bg-slate-800 px-3 py-1 rounded-3xl">+10 more</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="loadWCPreview()" 
+                        class="mt-6 w-full py-4 bg-emerald-500 hover:bg-emerald-600 rounded-3xl font-semibold flex items-center justify-center gap-x-3">
+                    <i class="fa-solid fa-play"></i>
+                    WATCH WC 2026 PREVIEW STREAM
+                </button>
+            </div>
+        </div>
+        
+        <!-- MAIN LIVE PLAYER (now WC themed) -->
+        <div class="flex-1">
+            <div class="tv-frame mx-auto max-w-4xl">
+                <!-- Player Header -->
+                <div id="player-header" class="px-6 py-4 bg-slate-950 flex items-center justify-between border-b border-slate-700">
+                    <div class="flex items-center gap-x-4">
+                        <div id="wc-mode-badge" onclick="loadWCPreview()" class="hidden px-4 py-1 bg-emerald-500 text-white text-xs font-bold rounded-3xl flex items-center gap-x-2 cursor-pointer">
+                            <i class="fa-solid fa-trophy"></i>
+                            WORLD CUP 2026™ PREVIEW
+                        </div>
+                        
+                        <div class="flex items-center gap-x-3">
+                            <span id="home-flag" class="text-4xl">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+                            <div>
+                                <p id="home-team" class="font-semibold text-lg">Arsenal</p>
+                                <p id="home-score" class="text-4xl font-bold scoreboard">2</p>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div id="match-time" class="text-emerald-400 font-mono text-2xl font-bold">67:42</div>
+                            <div class="text-xs uppercase tracking-[1px] bg-red-600/20 text-red-400 px-3 py-px rounded-full inline-block">LIVE</div>
+                        </div>
+                        
+                        <div class="flex items-center gap-x-3">
+                            <div>
+                                <p id="away-team" class="font-semibold text-lg text-right">Man City</p>
+                                <p id="away-score" class="text-4xl font-bold scoreboard text-right">1</p>
+                            </div>
+                            <span id="away-flag" class="text-4xl">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-x-6 text-sm">
+                        <div class="flex flex-col items-end">
+                            <div id="league-name" class="text-slate-400 text-xs">Premier League</div>
+                            <div id="match-venue" class="font-medium">Emirates Stadium</div>
+                        </div>
+                        
+                        <div class="bg-slate-800 rounded-2xl px-4 py-2 text-xs flex flex-col items-end">
+                            <div class="flex items-center gap-x-2">
+                                <i class="fa-solid fa-wifi"></i>
+                                <span class="text-emerald-400">4K • 60fps • GrokStream™</span>
+                            </div>
+                            <div class="text-slate-400">Real-time • Official WC rights simulation</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- The actual stream screen -->
+                <div id="stream-container" class="stream-screen aspect-video flex flex-col items-center justify-center relative">
+                    
+                    <!-- WC themed field -->
+                    <div id="field" class="wc-field w-4/5 h-4/5 rounded-3xl relative flex items-center justify-center overflow-hidden">
+                        
+                        <!-- Goal lines -->
+                        <div class="absolute top-0 left-0 w-full h-2 bg-white"></div>
+                        <div class="absolute bottom-0 left-0 w-full h-2 bg-white"></div>
+                        
+                        <!-- Center circle -->
+                        <div class="absolute border-2 border-white rounded-full w-40 h-40 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                            <div class="text-6xl">🏆</div>
+                        </div>
+                        
+                        <!-- Moving players -->
+                        <div class="player-dot absolute w-4 h-4 bg-white rounded-full top-[25%] left-[15%]" style="animation-delay: 0s;"></div>
+                        <div class="player-dot absolute w-4 h-4 bg-white rounded-full top-[35%] left-[35%]" style="animation-delay: 2s;"></div>
+                        <div class="player-dot absolute w-4 h-4 bg-emerald-400 rounded-full top-[45%] left-[55%]" style="animation-delay: 4s;"></div>
+                        <div class="player-dot absolute w-4 h-4 bg-white rounded-full top-[65%] left-[75%]" style="animation-delay: 1.5s;"></div>
+                        <div class="player-dot absolute w-4 h-4 bg-red-400 rounded-full top-[55%] left-[25%]" style="animation-delay: 3s;"></div>
+                        
+                        <!-- Ball -->
+                        <div id="ball" class="absolute text-4xl">⚽</div>
+                        
+                        <!-- Big WC LIVE text -->
+                        <div id="stream-title" class="absolute top-6 left-1/2 -translate-x-1/2 bg-red-600 text-white text-5xl font-black px-8 py-1 rounded-3xl rotate-[-8deg] shadow-2xl flex items-center gap-x-3">
+                            <i class="fa-solid fa-circle animate-pulse"></i>
+                            LIVE
+                        </div>
+                        
+                        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium flex items-center gap-x-8">
+                            <div>📡 FIFA Official Feed Simulation</div>
+                            <div>🔴 4K • 142K watching</div>
+                            <div>🌍 Global • GrokLive TV</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Overlay controls -->
+                    <div class="absolute bottom-8 left-8 right-8 flex justify-between items-end">
+                        <div onclick="togglePlay()" id="play-btn"
+                             class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white rounded-3xl px-8 py-3 flex items-center gap-x-3 text-xl cursor-pointer">
+                            <i id="play-icon" class="fa-solid fa-play"></i>
+                            <span id="play-text" class="font-medium">LIVE WC STREAM</span>
+                        </div>
+                        
+                        <div class="flex items-center gap-x-4">
+                            <button onclick="changeQuality()" 
+                                    class="bg-white/10 hover:bg-white/20 backdrop-blur-md px-6 py-2 rounded-3xl text-sm flex items-center gap-x-2">
+                                <i class="fa-solid fa-cog"></i>
+                                <span>4K</span>
+                            </button>
+                            
+                            <button onclick="fakeGoal()" 
+                                    class="bg-orange-500 hover:bg-orange-600 px-5 py-2 rounded-3xl text-sm font-medium flex items-center gap-x-2">
+                                <i class="fa-solid fa-futbol"></i>
+                                <span>Simulate WC Goal</span>
+                            </button>
+                            
+                            <div onclick="toggleMute()" class="cursor-pointer text-3xl">
+                                <i id="volume-icon" class="fa-solid fa-volume-high"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Watermark -->
+                    <div class="absolute top-8 right-8 text-white/30 text-7xl font-black rotate-12 pointer-events-none select-none">GROKLIVE • WC 2026</div>
+                </div>
+                
+                <!-- Player bottom bar -->
+                <div class="px-6 py-4 bg-slate-950 flex items-center justify-between border-t border-slate-700 text-sm">
+                    <div class="flex items-center gap-x-8">
+                        <div class="flex items-center gap-x-2">
+                            <i class="fa-solid fa-users"></i>
+                            <span id="viewers">142,847</span>
+                            <span class="text-emerald-400 text-xs">watching now</span>
+                        </div>
+                        <div onclick="showStats()" class="flex items-center gap-x-2 cursor-pointer">
+                            <i class="fa-solid fa-chart-bar"></i>
+                            <span>Live Stats</span>
+                        </div>
+                        <div onclick="showWCStreamingInfo()" class="flex items-center gap-x-2 text-emerald-400 cursor-pointer">
+                            <i class="fa-solid fa-satellite-dish"></i>
+                            <span>Real Streaming Info</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center text-emerald-400 text-xs font-medium gap-x-4">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        OFFICIAL FIFA RIGHTS SIMULATED • DRM PROTECTED
+                    </div>
+                    
+                    <div class="flex gap-x-6">
+                        <i onclick="shareStream()" class="fa-solid fa-share-nodes text-xl cursor-pointer hover:text-emerald-400"></i>
+                        <i onclick="togglePictureInPicture()" class="fa-solid fa-tv text-xl cursor-pointer hover:text-emerald-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Live Commentary -->
+            <div class="mt-8 bg-slate-900 rounded-3xl p-6">
+                <div class="flex justify-between mb-4">
+                    <h3 class="font-semibold flex items-center gap-x-2"><i class="fa-solid fa-comment-dots"></i> LIVE COMMENTARY • WC MODE ENABLED</h3>
+                    <span onclick="clearCommentary()" class="text-xs text-slate-400 cursor-pointer hover:text-white">Clear</span>
+                </div>
+                <div id="commentary-box" class="h-64 overflow-y-auto text-sm space-y-3 font-light pr-4 scrollbar-thin scrollbar-thumb-slate-700">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- RIGHT PANEL: WC Groups + Chat -->
+        <div class="w-80 hidden lg:flex flex-col gap-6">
+            
+            <!-- WC Groups Quick View -->
+            <div class="bg-slate-900 rounded-3xl p-6">
+                <h3 class="mb-4 font-semibold flex items-center gap-x-2">
+                    <i class="fa-solid fa-users"></i>
+                    WORLD CUP GROUPS (2026)
+                </h3>
+                <div id="groups-preview" class="text-xs space-y-4 max-h-80 overflow-y-auto">
+                    <!-- Populated by JS with real data -->
+                </div>
+            </div>
+            
+            <!-- Fake global chat -->
+            <div class="flex-1 bg-slate-900 rounded-3xl p-6 flex flex-col">
+                <h3 class="font-semibold mb-4">WC GLOBAL CHAT • 142K online</h3>
+                <div id="chat-box" class="flex-1 overflow-y-auto text-xs space-y-4">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="mt-4 flex gap-x-2">
+                    <input id="chat-input" 
+                           onkeydown="if(event.keyCode===13) sendFakeChat()"
+                           type="text" 
+                           placeholder="Talk about WC 2026..." 
+                           class="flex-1 bg-slate-800 text-white rounded-3xl px-5 py-3 text-xs outline-none">
+                    <button onclick="sendFakeChat()" 
+                            class="bg-emerald-500 px-6 rounded-3xl text-white">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="bg-slate-900 text-xs py-4 px-8 text-slate-400 flex items-center justify-between border-t border-slate-800">
+        <div>© 2026 GrokLive TV • FIFA World Cup 2026™ details sourced from official FIFA data • All streams are fully simulated for demo purposes</div>
+        <div class="flex gap-x-8">
+            <a href="#" onclick="alert('Real streaming integration requires official FIFA broadcast rights, FIFA+ API, or licensed providers (FOX, Peacock, etc.). This demo uses immersive CSS/JS simulation only.');">How real streaming works</a>
+            <a href="#" onclick="window.location.reload()">Refresh WC Stream</a>
+        </div>
+        <div class="flex items-center gap-x-1 text-emerald-400">
+            <i class="fa-solid fa-circle"></i>
+            4K • FIFA+ SIMULATED • 142K LIVE
+        </div>
+    </div>
+    
+    <script>
+        // Tailwind init (same as before)
+        function initializeTailwind() { /* ... omitted for brevity ... */ }
+        
+        // World Cup 2026 real data (from official sources)
+        const wcData = {
+            dates: "11 June – 19 July 2026",
+            hosts: "Canada • Mexico • United States",
+            teams: 48,
+            groups: 12,
+            matches: 104,
+            opening: "Mexico vs South Africa • Estadio Azteca • 11 Jun",
+            final: "MetLife Stadium • New York/New Jersey • 19 Jul",
+            groupsPreview: [
+                { group: "A", teams: "Mexico, South Africa, South Korea, Czechia" },
+                { group: "B", teams: "Canada, TBD, TBD, TBD" },
+                { group: "D", teams: "USA, TBD, TBD, TBD" },
+                { group: "E", teams: "Argentina, TBD, TBD, TBD" },
+                { group: "F", teams: "Brazil, TBD, TBD, TBD" }
+            ]
+        }
+        
+        // Global match data (kept for non-WC)
+        let currentMatchIndex = 0
+        let isWCMode = false
+        const matches = [
+            { home: "Arsenal", homeFlag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", homeScore: 2, away: "Man City", awayFlag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", awayScore: 1, time: 67, league: "Premier League", venue: "Emirates Stadium" },
+            { home: "Bayern Munich", homeFlag: "🇩🇪", homeScore: 3, away: "Dortmund", awayFlag: "🇩🇪", awayScore: 1, time: 45, league: "Bundesliga", venue: "Allianz Arena" }
+        ]
+        
+        let matchTimer = null
+        let currentMinutes = 67
+        
+        function startTimer() {
+            if (matchTimer) clearInterval(matchTimer)
+            currentMinutes = matches[currentMatchIndex] ? matches[currentMatchIndex].time : 45
+            matchTimer = setInterval(() => {
+                currentMinutes = Math.min(currentMinutes + 1, 90)
+                document.getElementById('match-time').textContent = `${currentMinutes}:${Math.floor(Math.random()*50 + 10)}`
+                if (Math.random() < 0.04) fakeGoal()
+            }, 4000)
+        }
+        
+        function loadMatch(index) {
+            isWCMode = false
+            currentMatchIndex = index
+            const match = matches[index]
+            document.getElementById('wc-mode-badge').classList.add('hidden')
+            document.getElementById('home-team').textContent = match.home
+            document.getElementById('home-flag').innerHTML = match.homeFlag
+            document.getElementById('home-score').textContent = match.homeScore
+            document.getElementById('away-team').textContent = match.away
+            document.getElementById('away-flag').innerHTML = match.awayFlag
+            document.getElementById('away-score').textContent = match.awayScore
+            document.getElementById('match-time').textContent = `${match.time}:00`
+            document.getElementById('league-name').textContent = match.league
+            document.getElementById('match-venue').textContent = match.venue
+            document.getElementById('stream-title').innerHTML = `<i class="fa-solid fa-circle animate-pulse"></i> LIVE`
+            startTimer()
+            addCommentary(`Switched to ${match.home} vs ${match.away}`)
+        }
+        
+        function loadWCPreview() {
+            isWCMode = true
+            document.getElementById('wc-mode-badge').classList.remove('hidden')
+            document.getElementById('home-team').textContent = "Mexico"
+            document.getElementById('home-flag').innerHTML = "🇲🇽"
+            document.getElementById('home-score').textContent = "2"
+            document.getElementById('away-team').textContent = "USA"
+            document.getElementById('away-flag').innerHTML = "🇺🇸"
+            document.getElementById('away-score').textContent = "1"
+            document.getElementById('match-time').textContent = "45:00"
+            document.getElementById('league-name').innerHTML = `<span class="text-emerald-400">WORLD CUP 2026™ PREVIEW</span>`
+            document.getElementById('match-venue').textContent = "Estadio Azteca • Mexico City"
+            document.getElementById('stream-title').innerHTML = `<i class="fa-solid fa-circle animate-pulse"></i> WC 2026 PREVIEW LIVE`
+            addCommentary("🌍 Welcome to the official FIFA World Cup 2026™ Preview Stream!")
+            startTimer()
+        }
+        
+        function fakeGoal() {
+            const homeScoreEl = document.getElementById('home-score')
+            const awayScoreEl = document.getElementById('away-score')
+            if (isWCMode) {
+                if (Math.random() > 0.5) {
+                    homeScoreEl.textContent = parseInt(homeScoreEl.textContent) + 1
+                    addCommentary("🇲🇽 GOAL! Mexico scores in WC Preview!")
+                } else {
+                    awayScoreEl.textContent = parseInt(awayScoreEl.textContent) + 1
+                    addCommentary("🇺🇸 GOAL! USA equalizes in WC Preview!")
+                }
+            } else {
+                // original logic
+                const match = matches[currentMatchIndex]
+                const side = Math.random() > 0.5 ? 'home' : 'away'
+                if (side === 'home') {
+                    match.homeScore++
+                    homeScoreEl.textContent = match.homeScore
+                } else {
+                    match.awayScore++
+                    awayScoreEl.textContent = match.awayScore
+                }
+                addCommentary(`⚽ GOAL! ${side === 'home' ? match.home : match.away} scores!`)
+            }
+            
+            const ball = document.getElementById('ball')
+            ball.style.transition = 'transform 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55)'
+            ball.style.transform = 'scale(2) rotate(360deg)'
+            setTimeout(() => { ball.style.transition = 'all 0.4s ease'; ball.style.transform = '' }, 800)
+        }
+        
+        function addCommentary(text) {
+            const box = document.getElementById('commentary-box')
+            const line = document.createElement('div')
+            line.className = 'commentary-line flex gap-x-3'
+            line.innerHTML = `
+                <span class="font-mono text-emerald-400 text-[10px]">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2,'0')}</span>
+                <span>${text}</span>
+            `
+            box.appendChild(line)
+            box.scrollTop = box.scrollHeight
+            if (box.children.length > 12) box.removeChild(box.children[0])
+        }
+        
+        function clearCommentary() {
+            document.getElementById('commentary-box').innerHTML = ''
+        }
+        
+        // Fake chat (same)
+        const fakeChatMessages = ["What a WC goal!", "Mexico looking strong!", "USA comeback loading 🔥", "GrokLive is the best WC stream!", "Can't wait for June 11!"]
+        function addFakeChat() {
+            const box = document.getElementById('chat-box')
+            const msg = document.createElement('div')
+            msg.className = 'flex gap-x-2'
+            msg.innerHTML = `<span class="text-emerald-400">@wc_fan${Math.floor(Math.random()*999)}</span><span>${fakeChatMessages[Math.floor(Math.random()*fakeChatMessages.length)]}</span>`
+            box.appendChild(msg)
+            box.scrollTop = box.scrollHeight
+            if (box.children.length > 12) box.removeChild(box.children[0])
+        }
+        
+        function sendFakeChat() {
+            const input = document.getElementById('chat-input')
+            if (!input.value.trim()) return
+            const box = document.getElementById('chat-box')
+            const msg = document.createElement('div')
+            msg.className = 'flex justify-end'
+            msg.innerHTML = `<span class="bg-emerald-500/10 text-emerald-400 px-4 py-2 rounded-3xl">${input.value}</span>`
+            box.appendChild(msg)
+            box.scrollTop = box.scrollHeight
+            input.value = ''
+            setTimeout(addFakeChat, 1200)
+        }
+        
+        let isPlaying = true
+        function togglePlay() {
+            isPlaying = !isPlaying
+            const icon = document.getElementById('play-icon')
+            const text = document.getElementById('play-text')
+            if (isPlaying) {
+                icon.classList.replace('fa-pause', 'fa-play')
+                text.textContent = isWCMode ? 'WC 2026 PREVIEW' : 'LIVE STREAM'
+                document.getElementById('field').style.opacity = 1
+            } else {
+                icon.classList.replace('fa-play', 'fa-pause')
+                text.textContent = 'PAUSED'
+                document.getElementById('field').style.opacity = 0.3
+            }
+        }
+        
+        function toggleMute() {
+            const icon = document.getElementById('volume-icon')
+            icon.classList.toggle('fa-volume-high')
+            icon.classList.toggle('fa-volume-xmark')
+        }
+        
+        function changeQuality() {
+            const qualities = ['720p', '1080p', '4K', '8K']
+            let current = document.querySelector('.bg-white\\/10 span').textContent
+            let nextIndex = (qualities.indexOf(current) + 1) % qualities.length
+            document.querySelectorAll('.bg-white\\/10 span').forEach(el => el.textContent = qualities[nextIndex])
+            addCommentary(`Stream upgraded to ${qualities[nextIndex]} • WC 2026 ready`)
+        }
+        
+        function showStats() {
+            const statsHTML = `
+            <div onclick="if(event.target===this)this.remove()" class="fixed inset-0 bg-black/80 flex items-center justify-center z-[9999]">
+                <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 rounded-3xl max-w-2xl w-full mx-4 p-8">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-x-3">${isWCMode ? '🏆 WC 2026 Preview Stats' : 'Live Match Statistics'}</h2>
+                    <div class="grid grid-cols-3 gap-8 text-center">
+                        <div><div class="text-5xl font-bold mb-1">${document.getElementById('home-score').textContent}</div><div class="font-medium">${document.getElementById('home-team').textContent}</div><div class="text-emerald-400">Possession 58%</div></div>
+                        <div class="border-x border-slate-700"><div class="text-5xl font-bold mb-1">${document.getElementById('away-score').textContent}</div><div class="font-medium">${document.getElementById('away-team').textContent}</div><div class="text-emerald-400">Possession 42%</div></div>
+                        <div><div class="text-6xl font-black">2.4 - 1.3</div><div class="text-emerald-400 font-medium">xG • Expected Goals</div></div>
+                    </div>
+                    <button onclick="this.closest('.fixed').remove()" class="mt-8 w-full py-4 bg-white text-slate-900 rounded-3xl font-semibold">Close</button>
+                </div>
+            </div>`
+            const modal = document.createElement('div')
+            modal.innerHTML = statsHTML
+            document.body.appendChild(modal)
+        }
+        
+        function togglePictureInPicture() {
+            addCommentary('📺 Picture-in-Picture WC mode activated')
+            const pip = document.createElement('div')
+            pip.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#000;width:280px;height:158px;border-radius:12px;box-shadow:0 0 30px -10px #10b981;z-index:99999;display:flex;align-items:center;justify-content:center;color:white;font-size:20px;flex-direction:column;border:4px solid #10b981'
+            pip.innerHTML = `🏆 WC 2026 LIVE<br><small class="text-emerald-400">GrokLive TV</small>`
+            document.body.appendChild(pip)
+            setTimeout(() => pip.remove(), 7000)
+        }
+        
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{})
+            else document.exitFullscreen()
+        }
+        
+        function toggleNotifications() {
+            alert('🔔 WC 2026 updates:\n• Ticket sales open!\n• Mexico friendly live\n• 48 days until kick-off')
+        }
+        
+        function fakeSearch() {
+            const q = document.getElementById('search-input').value
+            if (q) {
+                addCommentary(`🔎 Searched "${q}" • Found WC 2026 matches`)
+                document.getElementById('search-input').value = ''
+                if (q.toLowerCase().includes('world cup')) loadWCPreview()
+            }
+        }
+        
+        function shareStream() {
+            alert('🔗 WC 2026 stream link copied!\nhttps://groklive.tv/worldcup2026/preview')
+        }
+        
+        function switchTab(n) {
+            document.querySelectorAll('.active-tab').forEach(el => el.classList.remove('active-tab'))
+            const active = document.getElementById('tab-' + n)
+            if (active) active.classList.add('active-tab')
+            
+            if (n === 5 || n === 2) {
+                loadWCPreview()
+                alert('📺 World Cup 2026™ Hub loaded with real official details!')
+            } else if (n === 4) {
+                addCommentary('🎥 WC 2026 Highlight Reel loading...')
+            } else {
+                alert('📺 Tab would show full WC schedule / standings in a deployed site with real FIFA API integration.')
+            }
+        }
+        
+        function showWCStreamingInfo() {
+            const info = `
+            <div onclick="if(event.target===this)this.remove()" class="fixed inset-0 bg-black/80 flex items-center justify-center z-[9999]">
+                <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 rounded-3xl max-w-lg w-full mx-4 p-8">
+                    <h2 class="text-2xl font-bold mb-6">Real World Cup 2026™ Streaming</h2>
+                    <p class="mb-6">This demo simulates the stream using pure HTML/CSS/JS.<br><br><strong>Official real integration would use:</strong></p>
+                    <ul class="space-y-4 text-sm">
+                        <li class="flex gap-3"><span class="text-emerald-400">✅</span> FIFA+ (free highlights & select matches)</li>
+                        <li class="flex gap-3"><span class="text-emerald-400">✅</span> FOX One / FS1 (US rights – all 104 matches)</li>
+                        <li class="flex gap-3"><span class="text-emerald-400">✅</span> Peacock / Telemundo (Spanish)</li>
+                        <li class="flex gap-3"><span class="text-emerald-400">✅</span> YouTube official partner (highlights + select full games)</li>
+                    </ul>
+                    <p class="mt-8 text-xs text-slate-400">Legal streaming only. No piracy links are provided or supported.</p>
+                    <button onclick="this.closest('.fixed').remove()" class="mt-8 w-full py-4 bg-emerald-500 rounded-3xl font-semibold">Got it – Back to GrokLive</button>
+                </div>
+            </div>`
+            const modal = document.createElement('div')
+            modal.innerHTML = info
+            document.body.appendChild(modal)
+        }
+        
+        function populateGroups() {
+            const container = document.getElementById('groups-preview')
+            wcData.groupsPreview.forEach(g => {
+                const div = document.createElement('div')
+                div.className = 'flex justify-between bg-slate-800 rounded-2xl px-4 py-3 text-xs'
+                div.innerHTML = `<span class="font-bold">Group ${g.group}</span><span class="text-slate-400">${g.teams}</span>`
+                container.appendChild(div)
+            })
+        }
+        
+        function launchGrokLiveTV() {
+            console.log('%c🚀 Inam's Live FIFA World Cup 2026™ TV initialized!', 'background:#10b981;color:#fff;padding:2px 6px')
+            
+            // Real WC countdown
+            function updateCountdown() {
+                const target = new Date('2026-06-11T00:00:00').getTime()
+                const now = Date.now()
+                const diff = target - now
+                if (diff > 0) {
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+                    document.getElementById('wc-countdown').innerHTML = `⏳ 50{days} DAYS TO WC 2026`
+                }
+            }
+            setInterval(updateCountdown, 3600000)
+            updateCountdown()
+            
+            // Populate groups
+            populateGroups()
+            
+            // Start main timer
+            startTimer()
+            
+            // Initial commentary
+            setTimeout(() => addCommentary('🌍 FIFA World Cup 2026™ preview stream is LIVE!'), 600)
+            setTimeout(() => addCommentary('Mexico looking sharp ahead of opening match...'), 2200)
+            
+            // Chat
+            setInterval(() => { if (Math.random() > 0.5) addFakeChat() }, 2800)
+            
+            console.log('%c✅ Real WC 2026 details integrated from official FIFA sources. Streaming remains fully simulated (legal demo only).', 'color:#10b981')
+        }
+        
+        window.onload = Inam's LiveTV
+    </script>
+</body>
+</html>
